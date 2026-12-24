@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GİTEK | Hayallerini Kodla, Geleceği Tasarla</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        space: '#070b19',
+                        deep: '#0f172a',
+                        neonCyan: '#06b6d4',
+                        neonPurple: '#a855f7',
+                        neonPink: '#ec4899',
+                        neonBlue: '#3b82f6',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 8s ease-in-out 2s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-20px) rotate(3deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Özel Cam (Glassmorphism) Efektleri */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .glass-strong {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #22d3ee 0%, #a855f7 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glow-btn {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.45);
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 35px rgba(168, 85, 247, 0.65);
+        }
+        /* Çizim alanı imleci ve dokunmatik kaydırma engeli */
+        #dream-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        /* Not kartı hafif eğim animasyonu */
+        .sticky-note {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .sticky-note:hover {
+            transform: scale(1.04) rotate(0deg) !important;
+            z-index: 20;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-space text-slate-100 antialiased overflow-x-hidden selection:bg-neonCyan/30 selection:text-white">
+
+    <!-- Bildirim (Toast) Kutusu -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[100] hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="glass px-6 py-4 rounded-2xl shadow-2xl border border-neonCyan/40 flex items-center gap-3 text-white bg-slate-900/90">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-neonCyan text-xl"></i>
+            <span id="toast-text" class="text-sm font-medium">İşlem başarılı!</span>
+        </div>
+    </div>
+
+    <!-- 1. Navigasyon Barı -->
+    <nav class="fixed top-0 left-0 w-full z-50 glass-strong">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- GİTEK Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neonCyan via-neonBlue to-neonPurple flex items-center justify-center shadow-lg shadow-neonCyan/20 group-hover:rotate-12 transition-transform">
+                        <i class="fa-solid fa-rocket text-white text-lg"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-2xl font-black tracking-tight leading-none text-white">GİTEK</span>
+                        <span class="text-[10px] font-medium tracking-widest text-cyan-300 uppercase">Hayal & Teknoloji</span>
+                    </div>
+                </a>
+
+                <!-- Masaüstü Menü -->
+                <div class="hidden md:flex items-center gap-7">
+                    <a href="#hakkimizda" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">Hakkımızda</a>
+                    <a href="#atolye" class="text-sm font-medium text-slate-300 hover:text-neonPurple transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-xs text-neonPurple"></i>Hayal Atölyesi
+                    </a>
+                    <a href="#duvar" class="text-sm font-medium text-slate-300 hover:text-neonPink transition-colors">İfade Duvarı</a>
+                    <a href="#etkinlikler" class="text-sm font-medium text-slate-300 hover:text-neonCyan transition-colors">Etkinlikler</a>
+                    <a href="#katil" class="bg-gradient-to-r from-neonCyan to-neonPurple text-white text-sm font-bold px-6 py-2.5 rounded-xl glow-btn transition-all hover:-translate-y-0.5">
+                        Aramıza Katıl
+                    </a>
+                </div>
+
+                <!-- Mobil Menü Butonu -->
+                <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl glass text-white hover:text-neonCyan focus:outline-none" aria-label="Menüyü aç">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil Menü -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900/95 backdrop-blur-xl border-t border-white/10 px-4 pt-3 pb-6 space-y-2">
+            <a href="#hakkimizda" class="block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-white/10">Hakkımızda</a>
+            <a href="#atolye" class="block px-4 py-3 rounded-xl text-base font-medium text-purple-300 hover:bg-white/10">✨ Hayal Atölyesi</a>
+            <a href="#duvar" class="block px-4 py-3 rounded-xl text-base font-medium text-pink-300 hover:bg-white/10">📌 İfade Duvarı</a>
+            <a href="#etkinlikler" class="block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-white/10">Etkinlikler</a>
+            <a href="#katil" class="block text-center mt-3 bg-gradient-to-r from-neonCyan to-neonPurple text-white font-bold px-4 py-3 rounded-xl">Aramıza Katıl</a>
+        </div>
+    </nav>
+
+    <!-- 2. Hero Section -->
+    <header class="relative min-h-screen flex items-center pt-28 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <!-- Arka Plan Parlayan Küreler -->
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-space to-space -z-20"></div>
+        <div class="absolute top-24 left-10 w-72 h-72 bg-neonCyan/20 rounded-full blur-[110px] animate-pulse-slow -z-10"></div>
+        <div class="absolute bottom-10 right-10 w-96 h-96 bg-neonPurple/25 rounded-full blur-[120px] animate-pulse-slow -z-10"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-neonPink/15 rounded-full blur-[120px] -z-10"></div>
+
+        <!-- Yüzeydeki Dekoratif Şekiller -->
+        <div class="hidden lg:block absolute top-36 right-20 glass w-16 h-16 rounded-2xl flex items-center justify-center animate-float -z-10 rotate-12">
+            <i class="fa-solid fa-lightbulb text-2xl text-amber-300"></i>
+        </div>
+        <div class="hidden lg:block absolute bottom-32 left-16 glass w-14 h-14 rounded-full flex items-center justify-center animate-float-delayed -z-10">
+            <i class="fa-solid fa-code text-xl text-neonCyan"></i>
+        </div>
+        <div class="hidden lg:block absolute top-64 left-28 glass w-12 h-12 rounded-xl flex items-center justify-center animate-float -z-10 -rotate-12">
+            <i class="fa-solid fa-star text-lg text-neonPink"></i>
+        </div>
+
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <div class="inline-flex items-center gap-2 glass px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-cyan-200 mb-8 border border-cyan-400/30">
+                <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span>
+                <span>Üniversitenin En Yaratıcı Girişimcilik & Teknoloji Alanı</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] mb-6">
+                GİTEK: <br class="sm:hidden">
+                <span class="gradient-text">Hayallerini Kodla,</span><br>
+                Geleceği Tasarla
+            </h1>
+
+            <p class="text-base sm:text-xl text-slate-300 max-w-3xl mx-auto mb-10 font-light leading-relaxed">
+                Teknolojiye ilgi duyan ya da duymayan, araştıran, sorgulayan ve sınırları zorlamak isteyen herkesin özgür oyun alanı. Burada sadece öğrenmiyoruz; <span class="text-white font-semibold">hayal ediyor, çiziyor, eğleniyor ve birlikte üretiyoruz.</span>
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#atolye" class="w-full sm:w-auto bg-gradient-to-r from-neonCyan via-blue-500 to-neonPurple text-white font-bold px-8 py-4 rounded-2xl glow-btn transition-all hover:-translate-y-1 flex items-center justify-center gap-2.5 text-base">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    Hayal Atölyesine Git
+                </a>
+                <a href="#katil" class="w-full sm:w-auto glass hover:bg-white/10 text-white font-semibold px-8 py-4 rounded-2xl transition-all hover:-translate-y-1 flex items-center justify-center gap-2.5 text-base border border-white/20">
+                    <i class="fa-solid fa-rocket text-neonCyan"></i>
+                    Topluluğa Katıl
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 3. Biz Kimiz? (About GİTEK) -->
+    <section id="hakkimizda" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-neonCyan font-bold text-xs sm:text-sm uppercase tracking-widest">Biz Kimiz?</span>
+                <h2 class="text-3xl sm:text-5xl font-black text-white mt-3 mb-4">Kalıpların Dışında Bir Topluluk</h2>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    GİTEK; fikri olan, merak eden ve kendini özgürce ifade etmek isteyen herkesin buluşma noktasıdır.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Kart 1 -->
+                <div class="glass p-8 rounded-3xl hover:border-neonCyan/50 transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-400/30 text-neonCyan flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Fikirden Ürüne Yolculuk</h3>
+                    <p class="text-slate-400 leading-relaxed text-sm sm:text-base">
+                        Aklındaki "acaba olur mu?" dediğin o çılgın fikri alıp ekip arkadaşları, mentorluk ve cesaretle gerçek bir projeye dönüştürmene eşlik ediyoruz.
+                    </p>
+                </div>
+
+                <!-- Kart 2 -->
+                <div class="glass p-8 rounded-3xl hover:border-neonPurple/50 transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-purple-400/30 text-neonPurple flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-compass-drafting"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Kapsayıcı Gelişim</h3>
+                    <p class="text-slate-400 leading-relaxed text-sm sm:text-base">
+                        Kod bilmene veya mühendis olmana gerek yok! Tasarım, sanat, iletişim, pazarlama veya sadece merak... Her disiplinden öğrenciye yerimiz var.
+                    </p>
+                </div>
+
+                <!-- Kart 3 -->
+                <div class="glass p-8 rounded-3xl hover:border-neonPink/50 transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500/20 to-rose-500/20 border border-pink-400/30 text-neonPink flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-face-laugh-beam"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Üretken & Eğlenceli Kültür</h3>
+                    <p class="text-slate-400 leading-relaxed text-sm sm:text-base">
+                        Sıkıcı sunumlardan uzağız. Kahkahaların, beyin fırtınalarının, oyunların ve bolca kahvenin eşlik ettiği güçlü bir kampüs ailesi kuruyoruz.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Hayal Atölyesi (Interactive Playground) -->
+    <section id="atolye" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="inline-block bg-purple-500/20 text-purple-300 border border-purple-500/30 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4">
+                    🎮 İnteraktif Oyun Alanı
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-black text-white mb-4">GİTEK <span class="gradient-text">Hayal Atölyesi</span></h2>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    Zihnini serbest bırak! İster rastgele girişim fikirleri üretip ilham al, ister çizim tahtasında kendi icadını, logonu veya hayalini çiz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Sol Panel: Rastgele Fikir Üretici -->
+                <div class="lg:col-span-5 glass rounded-3xl p-7 sm:p-9 flex flex-col justify-between border border-neonPurple/30 relative overflow-hidden">
+                    <div class="absolute -top-20 -right-20 w-48 h-48 bg-neonPurple/20 rounded-full blur-3xl pointer-events-none"></div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-neonPurple/20 text-neonPurple flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-dice"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Rastgele Fikir Üretici</h3>
+                                <p class="text-xs text-slate-400">İlham motorunu ateşle!</p>
+                            </div>
+                        </div>
+
+                        <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                            Bir sonraki büyük girişimin ya da eğlenceli kampüs projen tek tık uzağında olabilir.
+                        </p>
+
+                        <!-- Üretilen Fikir Kutusu -->
+                        <div class="bg-space/80 border border-white/10 rounded-2xl p-6 min-h-[160px] flex flex-col items-center justify-center text-center mb-6 shadow-inner">
+                            <span id="idea-badge" class="text-[11px] font-bold uppercase tracking-wider text-neonCyan mb-2">HAZIR MISIN?</span>
+                            <p id="idea-output" class="text-lg sm:text-xl font-bold text-white leading-snug">
+                                "Yeni Fikir Üret" butonuna tıkla ve hayal dünyanı şaşırt!
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button id="generate-idea-btn" class="w-full bg-gradient-to-r from-neonPurple to-neonPink hover:opacity-95 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center justify-center gap-2.5 text-base cursor-pointer">
+                            <i class="fa-solid fa-bolt"></i>
+                            Yeni Fikir Üret
+                        </button>
+                        <button id="send-idea-to-wall-btn" class="hidden w-full glass hover:bg-white/10 text-cyan-300 font-semibold py-2.5 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-thumbtack"></i>
+                            Bu Fikri İfade Duvarına Taşı
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sağ Panel: Kendi Hayalini Çiz (Canvas) -->
+                <div class="lg:col-span-7 glass rounded-3xl p-6 sm:p-8 border border-neonCyan/30 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-neonCyan/20 text-neonCyan flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-paintbrush"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Kendi Hayalini Çiz</h3>
+                                <p class="text-xs text-slate-400">Rengini seç, icadını veya ruh halini karala!</p>
+                            </div>
+                        </div>
+
+                        <!-- Çizim Araçları -->
+                        <div class="flex items-center gap-2">
+                            <button id="clear-canvas-btn" class="glass hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i> Temizle
+                            </button>
+                            <button id="download-canvas-btn" class="glass hover:bg-neonCyan/20 hover:text-neonCyan text-slate-300 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-download"></i> Kaydet
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Renk Paleti ve Fırça Kalınlığı -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-4 bg-space/60 px-4 py-3 rounded-2xl border border-white/10">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="text-xs text-slate-400 font-medium mr-1">Renk:</span>
+                            <button class="color-btn w-7 h-7 rounded-full bg-cyan-400 ring-2 ring-white scale-110 transition-transform cursor-pointer" data-color="#22d3ee" aria-label="Turkuaz"></button>
+                            <button class="color-btn w-7 h-7 rounded-full bg-purple-400 hover:scale-110 transition-transform cursor-pointer" data-color="#c084fc" aria-label="Mor"></button>
+                            <button class="color-btn w-7 h-7 rounded-full bg-pink-400 hover:scale-110 transition-transform cursor-pointer" data-color="#f472b6" aria-label="Pembe"></button>
+                            <button class="color-btn w-7 h-7 rounded-full bg-amber-300 hover:scale-110 transition-transform cursor-pointer" data-color="#fcd34d" aria-label="Sarı"></button>
+                            <button class="color-btn w-7 h-7 rounded-full bg-emerald-400 hover:scale-110 transition-transform cursor-pointer" data-color="#34d399" aria-label="Yeşil"></button>
+                            <button class="color-btn w-7 h-7 rounded-full bg-white hover:scale-110 transition-transform cursor-pointer" data-color="#ffffff" aria-label="Beyaz"></button>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs text-slate-400 font-medium">Fırça:</span>
+                            <input type="range" id="brush-size" min="2" max="20" value="5" class="w-24 accent-neonCyan cursor-pointer">
+                            <span id="brush-size-label" class="text-xs font-bold text-white w-5">5</span>
+                        </div>
+                    </div>
+
+                    <!-- Çizim Tuvali -->
+                    <div class="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-[#0b1120] border border-white/15 shadow-inner flex-1">
+                        <canvas id="dream-canvas" class="w-full h-full block"></canvas>
+                        <div id="canvas-hint" class="absolute inset-0 flex items-center justify-center pointer-events-none text-slate-500/70 text-sm font-medium">
+                            Buraya dokun veya sürükle ve çizmeye başla ✨
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Özgür İfade & Hayal Duvarı -->
+    <section id="duvar" class="py-24 px-4 sm:px-6 lg:px-8 relative bg-gradient-to-b from-space via-indigo-950/30 to-space">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="inline-block bg-pink-500/20 text-pink-300 border border-pink-500/30 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4">
+                    📌 Özgür Alan
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-black text-white mb-4">Özgür İfade & <span class="gradient-text">Hayal Duvarı</span></h2>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    Aklındaki bir hayali, çılgın bir proje fikrini ya da topluluğa bırakmak istediğin bir notu yaz ve duvara as!
+                </p>
+            </div>
+
+            <!-- Not Ekleme Formu -->
+            <div class="glass max-w-3xl mx-auto rounded-3xl p-6 sm:p-8 mb-14 border border-white/15">
+                <form id="wall-form" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">İsim veya Takma Ad</label>
+                            <input type="text" id="note-author" placeholder="Örn: Uzaylı Deniz" required maxlength="30" class="w-full bg-space/70 border border-white/15 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-neonPink text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Not Rengini Seç</label>
+                            <div class="flex items-center gap-3 h-[46px] px-3 bg-space/70 border border-white/15 rounded-xl">
+                                <button type="button" class="note-color-btn w-7 h-7 rounded-lg bg-amber-200 ring-2 ring-white scale-110 cursor-pointer transition-transform" data-bg="bg-amber-200 text-slate-900" aria-label="Sarı"></button>
+                                <button type="button" class="note-color-btn w-7 h-7 rounded-lg bg-cyan-200 hover:scale-110 cursor-pointer transition-transform" data-bg="bg-cyan-200 text-slate-900" aria-label="Mavi"></button>
+                                <button type="button" class="note-color-btn w-7 h-7 rounded-lg bg-pink-200 hover:scale-110 cursor-pointer transition-transform" data-bg="bg-pink-200 text-slate-900" aria-label="Pembe"></button>
+                                <button type="button" class="note-color-btn w-7 h-7 rounded-lg bg-purple-200 hover:scale-110 cursor-pointer transition-transform" data-bg="bg-purple-200 text-slate-900" aria-label="Mor"></button>
+                                <button type="button" class="note-color-btn w-7 h-7 rounded-lg bg-emerald-200 hover:scale-110 cursor-pointer transition-transform" data-bg="bg-emerald-200 text-slate-900" aria-label="Yeşil"></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Hayalin, Fikrin veya Mesajın</label>
+                        <textarea id="note-text" rows="2" placeholder="Kampüste şöyle bir şey olsa efsane olurdu..." required maxlength="180" class="w-full bg-space/70 border border-white/15 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-neonPink text-sm resize-none"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-gradient-to-r from-neonPink to-neonPurple text-white font-bold px-7 py-3 rounded-xl shadow-lg shadow-pink-500/25 hover:opacity-95 transition-all active:scale-95 flex items-center gap-2 cursor-pointer text-sm sm:text-base">
+                            <i class="fa-solid fa-thumbtack"></i>
+                            Duvara As
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Notların Listelendiği Pano -->
+            <div id="notes-board" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- JavaScript ile notlar buraya eklenecek -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Etkinliklerimiz & Kültürümüz -->
+    <section id="etkinlikler" class="py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-neonCyan font-bold text-xs sm:text-sm uppercase tracking-widest">Neler Yapıyoruz?</span>
+                <h2 class="text-3xl sm:text-5xl font-black text-white mt-3 mb-4">Etkinliklerimiz & Kültürümüz</h2>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    Bilgi paylaşımını eğlenceyle harmanlıyor, her buluşmada yeni bir ilham kıvılcımı yakıyoruz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass p-7 rounded-3xl text-center hover:border-neonCyan/40 transition-all hover:-translate-y-1.5">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/15 text-neonCyan flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Söyleşiler</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Girişimciler ve sektör liderleriyle samimi, ilham verici sohbetler ve deneyim paylaşımları.
+                    </p>
+                </div>
+
+                <div class="glass p-7 rounded-3xl text-center hover:border-neonPurple/40 transition-all hover:-translate-y-1.5">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-500/15 text-neonPurple flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Seminerler</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Yapay zeka, gelecek teknolojileri ve girişimcilik ekosistemi üzerine ufuk açıcı oturumlar.
+                    </p>
+                </div>
+
+                <div class="glass p-7 rounded-3xl text-center hover:border-neonPink/40 transition-all hover:-translate-y-1.5">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-pink-500/15 text-neonPink flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Eğitimler & Atölyeler</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Sıfırdan pratiğe, herkesin kendi temposunda üretebileceği uygulamalı workshop serileri.
+                    </p>
+                </div>
+
+                <div class="glass p-7 rounded-3xl text-center hover:border-amber-400/40 transition-all hover:-translate-y-1.5">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 text-amber-300 flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-mug-hot"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Networking & Eğlence</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Kahve buluşmaları, oyun geceleri ve yeni ekip arkadaşları edinebileceğin keyifli etkinlikler.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Aramıza Katıl (CTA) -->
+    <section id="katil" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto relative rounded-[2.5rem] p-8 sm:p-16 text-center overflow-hidden bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 border border-white/15 shadow-2xl">
+            <div class="absolute top-0 right-0 w-72 h-72 bg-neonCyan/25 rounded-full blur-[100px] pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-72 h-72 bg-neonPink/25 rounded-full blur-[100px] pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <h2 class="text-3xl sm:text-5xl font-black text-white mb-4">Hayallerini Erteleme, <span class="gradient-text">GİTEK'e Katıl!</span></h2>
+                <p class="text-slate-200 text-base sm:text-lg max-w-2xl mx-auto mb-9 font-light">
+                    E-posta adresini bırak; etkinliklerimizden, atölyelerimizden ve yeni dönem ekip başvurularımızdan ilk sen haberdar ol.
+                </p>
+
+                <form id="join-form" class="flex flex-col sm:flex-row gap-3 justify-center max-w-xl mx-auto">
+                    <input type="email" id="join-email" placeholder="E-posta adresin (ör: sen@universite.edu.tr)" required class="flex-1 bg-space/70 border border-white/20 px-5 py-4 rounded-2xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-neonCyan text-sm sm:text-base">
+                    <button type="submit" class="bg-gradient-to-r from-neonCyan to-neonPurple text-white font-bold px-8 py-4 rounded-2xl glow-btn transition-all hover:-translate-y-0.5 cursor-pointer whitespace-nowrap text-sm sm:text-base">
+                        Topluluğa Katıl 🚀
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Footer -->
+    <footer class="border-t border-white/10 py-14 px-4 sm:px-6 lg:px-8 bg-space">
+        <div class="max-w-7xl mx-auto flex flex-col items-center text-center">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonCyan to-neonPurple flex items-center justify-center">
+                    <i class="fa-solid fa-rocket text-white"></i>
+                </div>
+                <span class="text-2xl font-black text-white tracking-tight">GİTEK</span>
+            </div>
+            <p class="text-slate-400 text-sm max-w-md mb-8">
+                Girişimcilik ve Teknoloji Topluluğu — Hayallerini özgürce ifade et, geleceği birlikte tasarla.
+            </p>
+
+            <div class="flex items-center gap-4 mb-8">
+                <a href="#" aria-label="Instagram" class="w-11 h-11 rounded-full glass hover:bg-neonPink/20 hover:text-neonPink flex items-center justify-center text-slate-300 transition-all hover:-translate-y-1">
+                    <i class="fa-brands fa-instagram text-lg"></i>
+                </a>
+                <a href="#" aria-label="LinkedIn" class="w-11 h-11 rounded-full glass hover:bg-neonBlue/20 hover:text-neonBlue flex items-center justify-center text-slate-300 transition-all hover:-translate-y-1">
+                    <i class="fa-brands fa-linkedin-in text-lg"></i>
+                </a>
+                <a href="#" aria-label="X / Twitter" class="w-11 h-11 rounded-full glass hover:bg-white/20 hover:text-white flex items-center justify-center text-slate-300 transition-all hover:-translate-y-1">
+                    <i class="fa-brands fa-x-twitter text-lg"></i>
+                </a>
+                <a href="mailto:iletisim@gitek.edu.tr" aria-label="E-posta" class="w-11 h-11 rounded-full glass hover:bg-neonCyan/20 hover:text-neonCyan flex items-center justify-center text-slate-300 transition-all hover:-translate-y-1">
+                    <i class="fa-solid fa-envelope text-lg"></i>
+                </a>
+            </div>
+
+            <div class="text-slate-500 text-xs sm:text-sm">
+                &copy; 2026 GİTEK - Girişimcilik ve Teknoloji Topluluğu. Tüm hakları saklıdır.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Tüm Etkileşimli JavaScript Kodları -->
+    <script>
+        // Toast Bildirim Yardımcısı
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastText.textContent = message;
+            toastIcon.className = isSuccess
+                ? 'fa-solid fa-circle-check text-neonCyan text-xl'
+                : 'fa-solid fa-wand-magic-sparkles text-neonPink text-xl';
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 20);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3500);
+        }
+
+        // 1. Mobil Menü
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 2. Rastgele Fikir Üretici
+        const audiences = [
+            "Kampüsteki kediler",
+            "Sınav haftasındaki öğrenciler",
+            "Sabah uyanamayan yazılımcılar",
+            "Çay ve kahve tutkunları",
+            "Gece geç saatte çalışan tasarımcılar",
+            "Yurt odasındaki ev arkadaşları",
+            "Teknolojiye yeni başlayanlar"
+        ];
+        const technologies = [
+            "yapay zeka destekli",
+            "artırılmış gerçeklik (AR) tabanlı",
+            "oyunlaştırılmış (gamified)",
+            "akıllı bileklikle çalışan",
+            "sesli komutla yönetilen",
+            "mikro-topluluk odaklı",
+            "sıfır atık hedefli"
+        ];
+        const concepts = [
+            "yemek ve mama bulucu uygulama",
+            "ders çalışma arkadaşı eşleştirme platformu",
+            "hayal çizimlerini 3D modele çeviren araç",
+            "not paylaşım ve takas ekosistemi",
+            "hızlı prototipleme oyunu",
+            "kahve molası zamanlayıcı ve sohbet ağı",
+            "kampüs içi kayıp eşya haritası"
+        ];
+
+        let lastGeneratedIdea = "";
+        const generateIdeaBtn = document.getElementById('generate-idea-btn');
+        const ideaOutput = document.getElementById('idea-output');
+        const ideaBadge = document.getElementById('idea-badge');
+        const sendIdeaToWallBtn = document.getElementById('send-idea-to-wall-btn');
+
+        generateIdeaBtn.addEventListener('click', () => {
+            const a = audiences[Math.floor(Math.random() * audiences.length)];
+            const t = technologies[Math.floor(Math.random() * technologies.length)];
+            const c = concepts[Math.floor(Math.random() * concepts.length)];
+
+            lastGeneratedIdea = `${a} için ${t} ${c}!`;
+            ideaBadge.textContent = "YENİ FİKİR ÜRETİLDİ ✨";
+            ideaOutput.textContent = lastGeneratedIdea;
+            sendIdeaToWallBtn.classList.remove('hidden');
+            showToast("Yeni bir hayal kıvılcımı üretildi!", false);
+        });
+
+        sendIdeaToWallBtn.addEventListener('click', () => {
+            if (!lastGeneratedIdea) return;
+            document.getElementById('note-text').value = lastGeneratedIdea;
+            document.getElementById('note-author').focus();
+            document.getElementById('duvar').scrollIntoView({ behavior: 'smooth' });
+            showToast("Fikir duvara taşındı, ismini yazıp asabilirsin!");
+        });
+
+        // 3. Kendi Hayalini Çiz (Responsive HTML5 Canvas)
+        const canvas = document.getElementById('dream-canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasHint = document.getElementById('canvas-hint');
+        const brushSizeInput = document.getElementById('brush-size');
+        const brushSizeLabel = document.getElementById('brush-size-label');
+
+        let isDrawing = false;
+        let currentColor = '#22d3ee';
+        let currentSize = 5;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const tempData = canvas.width > 0 ? canvas.toDataURL() : null;
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (tempData) {
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0);
+                img.src = tempData;
+            }
+        }
+        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('resize', resizeCanvas);
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            if (e.touches && e.touches.length > 0) {
+                return {
+                    x: e.touches[0].clientX - rect.left,
+                    y: e.touches[0].clientY - rect.top
+                };
+            }
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            canvasHint.classList.add('hidden');
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            draw(e);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getPos(e);
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = currentSize;
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function stopDraw() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDraw);
+
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, { passive: false });
+        canvas.addEventListener('touchend', stopDraw);
+
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'scale-110'));
+                btn.classList.add('ring-2', 'ring-white', 'scale-110');
+                currentColor = btn.dataset.color;
+            });
+        });
+
+        brushSizeInput.addEventListener('input', (e) => {
+            currentSize = e.target.value;
+            brushSizeLabel.textContent = currentSize;
+        });
+
+        document.getElementById('clear-canvas-btn').addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            canvasHint.classList.remove('hidden');
+            showToast("Tuval temizlendi, yeni bir hayal çiz!");
+        });
+
+        document.getElementById('download-canvas-btn').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'gitek-hayalim.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast("Çizimin indirildi! 🎨");
+        });
+
+        // 4. Özgür İfade & Hayal Duvarı (localStorage destekli)
+        const defaultNotes = [
+            { author: "Kaptan Deniz", text: "Kampüsün her köşesinde ücretsiz 3D yazıcı istasyonu olsa nasıl olurdu?", bg: "bg-amber-200 text-slate-900", rotate: "-rotate-2" },
+            { author: "KodGezgini", text: "GİTEK'te ilk defa kod yazmadan tasarım yaparak bir ekip projesine katıldım, efsaneydi!", bg: "bg-cyan-200 text-slate-900", rotate: "rotate-2" },
+            { author: "Hayalperest Ece", text: "Yapay zeka ile öğrencilerin uyku ve ders dengesini kuran eğlenceli bir asistan hayal ediyorum.", bg: "bg-pink-200 text-slate-900", rotate: "-rotate-1" },
+            { author: "Mert K.", text: "Sınav haftasında kampüs içi kahve drone'u teslimatı başlatmalıyız 🚀☕", bg: "bg-purple-200 text-slate-900", rotate: "rotate-1" }
+        ];
+
+        const rotations = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2", "rotate-0"];
+        let selectedNoteBg = "bg-amber-200 text-slate-900";
+
+        document.querySelectorAll('.note-color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.note-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'scale-110'));
+                btn.classList.add('ring-2', 'ring-white', 'scale-110');
+                selectedNoteBg = btn.dataset.bg;
+            });
+        });
+
+        function loadNotes() {
+            const saved = localStorage.getItem('gitek_dream_notes');
+            return saved ? JSON.parse(saved) : defaultNotes;
+        }
+
+        function saveNotes(notes) {
+            localStorage.setItem('gitek_dream_notes', JSON.stringify(notes));
+        }
+
+        function renderNotes() {
+            const board = document.getElementById('notes-board');
+            const notes = loadNotes();
+            board.innerHTML = '';
+
+            notes.forEach((note) => {
+                const card = document.createElement('div');
+                card.className = `sticky-note ${note.bg} ${note.rotate || 'rotate-0'} p-6 rounded-2xl shadow-xl relative flex flex-col justify-between min-h-[160px]`;
+                card.innerHTML = `
+                    <div class="w-3.5 h-3.5 rounded-full bg-rose-500 shadow-inner border border-rose-700/40 absolute -top-1.5 left-1/2 -translate-x-1/2"></div>
+                    <p class="font-medium text-sm sm:text-base leading-relaxed mt-2 mb-4 break-words">"${note.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}"</p>
+                    <div class="flex items-center justify-between text-xs font-bold opacity-75 border-t border-black/10 pt-2.5">
+                        <span>— ${note.author.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                        <i class="fa-solid fa-sparkles"></i>
+                    </div>
+                `;
+                board.appendChild(card);
+            });
+        }
+
+        document.getElementById('wall-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const authorInput = document.getElementById('note-author');
+            const textInput = document.getElementById('note-text');
+            const author = authorInput.value.trim();
+            const text = textInput.value.trim();
+
+            if (!author || !text) return;
+
+            const notes = loadNotes();
+            const randomRotate = rotations[Math.floor(Math.random() * rotations.length)];
+            notes.unshift({ author, text, bg: selectedNoteBg, rotate: randomRotate });
+            saveNotes(notes);
+            renderNotes();
+
+            authorInput.value = '';
+            textInput.value = '';
+            showToast("Hayalin başarıyla duvara asıldı! 📌");
+        });
+
+        renderNotes();
+
+        // 5. Katılım Formu
+        document.getElementById('join-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById('join-email');
+            if (emailInput.value.trim() !== '') {
+                emailInput.value = '';
+                showToast("Aramıza hoş geldin! En kısa sürede seninle iletişime geçeceğiz. 🚀");
+            }
+        });
+    </script>
+</body>
+</html>
